@@ -1,0 +1,527 @@
+{
+ "title": "CSC3710 2026-12-01: Nondeterministic Pushdown Automata",
+ "course": "CSC3710",
+ "questions": [
+  {
+   "type": "num",
+   "category": "NPDA definition",
+   "q": "How many components are in the formal tuple that defines an NPDA?",
+   "answer": 7,
+   "explain": "M = (Q, Σ, Γ, δ, q₀, z, F): states, input alphabet, stack alphabet, transition function, initial state, stack start symbol, final states."
+  },
+  {
+   "type": "mc",
+   "category": "NPDA definition",
+   "q": "Which of these belongs to the stack alphabet Γ but not to the input alphabet Σ?",
+   "choices": [
+    "λ, the empty string",
+    "q₀, the initial state",
+    "z, the stack start symbol",
+    "a, the first input symbol"
+   ],
+   "answer": 2,
+   "explain": "z marks the bottom of the stack. It is reserved: z ∈ Γ but z ∉ Σ."
+  },
+  {
+   "type": "tf",
+   "category": "NPDA definition",
+   "q": "In an NPDA M = (Q, Σ, Γ, δ, q₀, z, F), the set of final states F must contain at least one state.",
+   "answer": false,
+   "explain": "F ⊆ Q and F may be empty. A machine with no final states accepts nothing under final-state acceptance, but it is still a valid NPDA."
+  },
+  {
+   "type": "tf",
+   "category": "NPDA definition",
+   "q": "The input alphabet Σ may be a subset of the stack alphabet Γ, so input symbols can be pushed onto the stack.",
+   "answer": true,
+   "explain": "You may put input symbols on the stack. The palindrome machine pushes a and b. Just leave z alone, because it marks the bottom."
+  },
+  {
+   "type": "tf",
+   "category": "NPDA definition",
+   "q": "The stack alphabet Γ can be exactly equal to the input alphabet Σ.",
+   "answer": false,
+   "explain": "z is always in Γ and never in Σ, so Γ ≠ Σ. If you need a fresh symbol for the stack bottom, you can always invent one."
+  },
+  {
+   "type": "mc",
+   "category": "Transition function δ",
+   "q": "Which is the correct type of the NPDA transition function δ?",
+   "choices": [
+    "δ : Q × (Σ ∪ {λ}) × Γ* → finite subsets of Q × Γ",
+    "δ : Q × (Σ ∪ {λ}) × Γ → finite subsets of Q × Γ*",
+    "δ : Q × Σ × Γ → finite subsets of Q × Γ*",
+    "δ : Q × Σ* × Γ → finite subsets of Q × Σ*"
+   ],
+   "answer": 1,
+   "explain": "δ takes a state, one input symbol or λ, and exactly one stack symbol (the top). It returns a finite set of pairs (state, string over Γ)."
+  },
+  {
+   "type": "mc",
+   "category": "Transition function δ",
+   "q": "Why is the output of δ described as a FINITE subset of Q × Γ*?",
+   "choices": [
+    "Q × Γ* is finite, so all of its subsets are finite",
+    "The stack can hold only a fixed number of symbols",
+    "Each move may push at most one stack symbol",
+    "Q × Γ* is infinite, since Γ* has infinitely many strings"
+   ],
+   "answer": 3,
+   "explain": "Γ* contains infinitely many strings, so Q × Γ* has infinitely many pairs. δ picks out only finitely many of them."
+  },
+  {
+   "type": "tf",
+   "category": "Transition function δ",
+   "q": "Under the course definition of δ, the pop (middle) field of a transition label may be a string of several stack symbols, such as 11.",
+   "answer": false,
+   "explain": "δ's third argument is a single element of Γ: exactly one top-of-stack symbol. JFLAP can do more, but the course definition allows only one."
+  },
+  {
+   "type": "mc",
+   "category": "Transition function δ",
+   "q": "Why can an NPDA make no move when its stack is empty?",
+   "choices": [
+    "Every transition needs a top-of-stack symbol as input",
+    "An empty stack sends the machine to a final state",
+    "The input must also be empty once the stack is empty",
+    "Popping z turns every later move into a λ-move"
+   ],
+   "answer": 0,
+   "explain": "δ is only defined when you can supply one stack symbol. With nothing on the stack, there is nothing to supply, so no transition applies."
+  },
+  {
+   "type": "tf",
+   "category": "Transition function δ",
+   "q": "The string that replaces the top of the stack in a move can be λ, and replacing the top with λ pops it.",
+   "answer": true,
+   "explain": "The replacement string comes from Γ*, which includes λ. A label like b, 1; λ pops the 1."
+  },
+  {
+   "type": "mc",
+   "category": "Reading transitions",
+   "q": "δ(q₀, a, z) = {(q₁, 0z)}. The machine is in q₀ with only z on the stack and reads a. After this move, what is on top of the stack?",
+   "choices": [
+    "z",
+    "0",
+    "a",
+    "Nothing; the stack is empty"
+   ],
+   "answer": 1,
+   "explain": "z is replaced with 0z, and the leftmost symbol ends up on top. So 0 is on top with z below it. This is the opposite of the usual 'push in order' habit from data structures."
+  },
+  {
+   "type": "mc",
+   "category": "Reading transitions",
+   "q": "Transition labels have the form input, pop; push. Which label means: read no input, z is on top, and leave the stack unchanged?",
+   "choices": [
+    "λ, z; λ",
+    "z, λ; z",
+    "λ, z; z",
+    "λ, λ; z"
+   ],
+   "answer": 2,
+   "explain": "λ in the input field means consume nothing. z in the pop field is the required top symbol, and pushing z back leaves the stack as it was."
+  },
+  {
+   "type": "tf",
+   "category": "Reading transitions",
+   "q": "A λ-move such as λ, z; λ is completely free: apart from possibly the state, nothing about the machine's configuration changes.",
+   "answer": false,
+   "explain": "A λ-move consumes no input, but the stack can still change. λ, z; λ removes z from the stack."
+  },
+  {
+   "type": "mc",
+   "category": "Reading transitions",
+   "q": "The stack holds only z. The machine takes a transition labeled a, z; abz. Reading the stack from top to bottom, what does it hold afterward?",
+   "choices": [
+    "b, a, z",
+    "a, b, z",
+    "z, b, a",
+    "a, b"
+   ],
+   "answer": 1,
+   "explain": "z is replaced by the string abz, and the leftmost symbol (a) is on top, then b, then z at the bottom."
+  },
+  {
+   "type": "multi",
+   "category": "Reading transitions",
+   "q": "Which of these can happen in a single NPDA move?",
+   "choices": [
+    "Staying in the same state",
+    "Reading no input symbol (a λ-move)",
+    "Leaving the stack unchanged",
+    "Replacing the top two stack symbols at once",
+    "Changing a symbol below the top of the stack"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain": "A move can loop to the same state, read λ, and put the top symbol back unchanged. It always looks at exactly one top symbol and replaces only that one, so it can't touch two symbols or anything below the top."
+  },
+  {
+   "type": "mc",
+   "category": "Instantaneous descriptions",
+   "q": "In an instantaneous description (q, w, u) of an NPDA, what does w represent?",
+   "choices": [
+    "The entire original input",
+    "The part of the input already read",
+    "The unread part of the input",
+    "The entire contents of the stack"
+   ],
+   "answer": 2,
+   "explain": "An ID is a snapshot: q is the current state, w is the unread input, and u is the whole stack with the top on the left."
+  },
+  {
+   "type": "mc",
+   "category": "Instantaneous descriptions",
+   "q": "Suppose (q₂, y) ∈ δ(q₁, a, b), where w is the rest of the input and x is the rest of the stack. Then (q₁, aw, bx) ⊢ ?",
+   "choices": [
+    "(q₂, aw, yx)",
+    "(q₂, w, ybx)",
+    "(q₂, w, xy)",
+    "(q₂, w, yx)"
+   ],
+   "answer": 3,
+   "explain": "The state becomes q₂, a is consumed so w remains, and the top symbol b is replaced by y while the rest of the stack x stays below it."
+  },
+  {
+   "type": "tf",
+   "category": "Instantaneous descriptions",
+   "q": "In one move, an NPDA can change only the top symbol of the stack. Everything below it stays exactly the same.",
+   "answer": true,
+   "explain": "In (q₁, aw, bx) ⊢ (q₂, w, yx), only b is replaced (by y). The rest of the stack, x, is unchanged."
+  },
+  {
+   "type": "mc",
+   "category": "Instantaneous descriptions",
+   "q": "What does ⊢* mean when relating two instantaneous descriptions?",
+   "choices": [
+    "Exactly one move",
+    "Zero or more moves",
+    "One or more moves",
+    "Only moves that read input"
+   ],
+   "answer": 1,
+   "explain": "As with DFAs and NFAs, the star means zero or more moves, because you don't know in advance how many steps a computation will take."
+  },
+  {
+   "type": "mc",
+   "category": "Instantaneous descriptions",
+   "q": "In the instantaneous description (q₂, λ, z), what does the λ in the middle position mean?",
+   "choices": [
+    "All of the input has been consumed",
+    "The stack is empty",
+    "The last move was a λ-move",
+    "The current state is not final"
+   ],
+   "answer": 0,
+   "explain": "The middle position is the unread input. λ there means nothing is left to read. Every ID still has three parts, and here the stack holds z."
+  },
+  {
+   "type": "mc",
+   "category": "Acceptance and nondeterminism",
+   "q": "For an NPDA M = (Q, Σ, Γ, δ, q₀, z, F), which expression defines the language accepted by M by final state?",
+   "choices": [
+    "{ w ∈ Σ* : (q₀, w, z) ⊢* (p, λ, λ), p ∈ Q }",
+    "{ w ∈ Σ* : (q₀, w, z) ⊢* (p, w, u), p ∈ F, u ∈ Γ* }",
+    "{ w ∈ Σ* : (q₀, w, z) ⊢* (p, λ, u), p ∈ F, u ∈ Γ* }",
+    "{ w ∈ Σ* : (q₀, λ, z) ⊢* (p, w, z), p ∈ F }"
+   ],
+   "answer": 2,
+   "explain": "Start in q₀ with all of w unread and z on the stack. Accept if some sequence of zero or more moves reaches a final state p with no input left (λ). Any stack contents u are allowed. The first choice describes acceptance by empty stack instead."
+  },
+  {
+   "type": "tf",
+   "category": "Acceptance and nondeterminism",
+   "q": "Under acceptance by final state, a string is accepted only if the stack is empty (or holds only z) when the machine stops.",
+   "answer": false,
+   "explain": "Final-state acceptance ignores the stack: (p, λ, u) with p ∈ F and any u ∈ Γ*."
+  },
+  {
+   "type": "tf",
+   "category": "Acceptance and nondeterminism",
+   "q": "Acceptance by final state and acceptance by empty stack are equivalent definitions for NPDAs.",
+   "answer": true,
+   "explain": "They are equivalent. One definition also empties the stack at the end, and that makes no difference to which languages can be accepted."
+  },
+  {
+   "type": "tf",
+   "category": "Acceptance and nondeterminism",
+   "q": "If a process reaches a final state while some input is still unread, and it has no moves left, the string is accepted.",
+   "answer": false,
+   "explain": "Acceptance needs a final state AND all input consumed. A process stuck in a final state with input left over just dies."
+  },
+  {
+   "type": "mc",
+   "category": "Acceptance and nondeterminism",
+   "q": "An NPDA splits into several processes (computations) on some input. When is the input string accepted?",
+   "choices": [
+    "Every process accepts it",
+    "At least one process accepts it",
+    "Most processes accept it",
+    "No process gets stuck"
+   ],
+   "answer": 1,
+   "explain": "Nondeterministic acceptance needs only one successful computation. The others may die or end in non-final states."
+  },
+  {
+   "type": "tf",
+   "category": "Acceptance and nondeterminism",
+   "q": "In an NPDA, missing transitions are allowed. A process with no applicable move simply dies.",
+   "answer": true,
+   "explain": "Unlike a DFA, an NPDA doesn't need a move for every combination. Missing moves and λ-moves are both fine."
+  },
+  {
+   "type": "tf",
+   "category": "Acceptance and nondeterminism",
+   "q": "Deterministic PDAs and nondeterministic PDAs are interchangeable, just as DFAs and NFAs are.",
+   "answer": false,
+   "explain": "Deterministic PDAs are different from nondeterministic ones. This material uses nondeterministic PDAs."
+  },
+  {
+   "type": "tf",
+   "category": "Acceptance and nondeterminism",
+   "q": "If the initial state q₀ of an NPDA is a final state, the machine accepts λ, because ⊢* allows zero moves.",
+   "answer": true,
+   "explain": "(q₀, λ, z) ⊢* (q₀, λ, z) in zero moves. q₀ ∈ F, no input is left, and the stack contents don't matter, so λ is accepted."
+  },
+  {
+   "type": "mc",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Which string is NOT in L = {aⁿb²ⁿ : n ≥ 0}?",
+   "choices": [
+    "λ",
+    "abb",
+    "bb",
+    "aabbbb"
+   ],
+   "answer": 2,
+   "explain": "bb has 0 a's, so it would need 0 b's. λ (n = 0), abb (n = 1), and aabbbb (n = 2) are all in L."
+  },
+  {
+   "type": "mc",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Why is the regular expression a*(bb)* NOT a correct description of {aⁿb²ⁿ : n ≥ 0}?",
+   "choices": [
+    "It lacks λ, which is in the language",
+    "It contains bb, which is not in the language",
+    "It lacks abb, which is in the language",
+    "It contains aabbbb, which is not in the language"
+   ],
+   "answer": 1,
+   "explain": "bb ∈ L(a*(bb)*) but bb ∉ {aⁿb²ⁿ}. The expression can't force exactly twice as many b's as a's. That takes counting, which is what the stack provides."
+  },
+  {
+   "type": "mc",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "An NPDA for {aⁿb²ⁿ} pushes two 1s per a and pops one 1 per b. The first a uses a, z; 11z. For every later a, 1 is on top. To get a net gain of two 1s with the label a, 1; ___, what goes in the push field?",
+   "choices": [
+    "11",
+    "111",
+    "1",
+    "11z"
+   ],
+   "answer": 1,
+   "explain": "The pop field can hold only one symbol, so the top 1 is removed. Pushing back 111 gives a net change of +2."
+  },
+  {
+   "type": "num",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Machine M (for {aⁿb²ⁿ : n ≥ 0}) has initial state q₀, final state q₁, and transitions q₀→q₁: λ, z; z | q₀→q₀: a, z; 11z and a, 1; 111 | q₀→q₂: b, 1; λ | q₂→q₂: b, 1; λ | q₂→q₁: λ, z; :). Labels read input, pop; push, and the leftmost pushed symbol ends on top. Starting from (q₀, aaa, z), a process stays in q₀ and reads all three a's. How many 1s are on its stack afterward?",
+   "answer": 6,
+   "explain": "z → 11z (2 ones) → 1111z (4) → 111111z (6). Each a adds two 1s."
+  },
+  {
+   "type": "mc",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Machine M (for {aⁿb²ⁿ : n ≥ 0}) has initial state q₀, final state q₁, and transitions q₀→q₁: λ, z; z | q₀→q₀: a, z; 11z and a, 1; 111 | q₀→q₂: b, 1; λ | q₂→q₂: b, 1; λ | q₂→q₁: λ, z; :). After reading aaaa, the process is in q₀ with 11111111z on the stack. Why is aaaa rejected?",
+   "choices": [
+    "The λ in λ, z; z needs at least one unread symbol",
+    "The stack becomes empty after the fourth a",
+    "q₀ is final, but the stack still holds 1s",
+    "1 is on top, so λ, z; z can't fire, and q₀ is not final"
+   ],
+   "answer": 3,
+   "explain": "The λ is not the obstacle. The z in the pop field is, because 1 is on top. The process is stuck in q₀, which is not final, so aaaa is rejected, as it should be."
+  },
+  {
+   "type": "mc",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Machine M (for {aⁿb²ⁿ : n ≥ 0}) has initial state q₀, final state q₁, and transitions q₀→q₁: λ, z; z | q₀→q₀: a, z; 11z and a, 1; 111 | q₀→q₂: b, 1; λ | q₂→q₂: b, 1; λ | q₂→q₁: λ, z; :). The leftmost pushed symbol ends on top. In the accepting computation of aabbbb, which ID comes right after (q₀, abbbb, 11z)?",
+   "choices": [
+    "(q₀, bbbb, 111z)",
+    "(q₂, bbbb, 1z)",
+    "(q₀, bbbb, 1111z)",
+    "(q₀, abbbb, 1111z)"
+   ],
+   "answer": 2,
+   "explain": "a, 1; 111 consumes the a and replaces the top 1 with 111, so 11z becomes 1111z."
+  },
+  {
+   "type": "mc",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Machine M (for {aⁿb²ⁿ : n ≥ 0}) has initial state q₀, final state q₁ (with no transitions out of q₁), and the transition q₀→q₁: λ, z; z, among others. On input aabbbb, one process immediately takes λ, z; z and reaches (q₁, aabbbb, z). What happens to that process?",
+   "choices": [
+    "It accepts, since q₁ is a final state",
+    "It dies: input remains and q₁ has no moves",
+    "It returns to q₀ and keeps reading",
+    "It accepts once the rest of the input is read"
+   ],
+   "answer": 1,
+   "explain": "q₁ is final, but the input isn't consumed and q₁ has no outgoing moves, so this branch is a dead end. Another process goes on to accept the string."
+  },
+  {
+   "type": "tf",
+   "category": "Counting example: aⁿb²ⁿ",
+   "q": "Machine M (for {aⁿb²ⁿ : n ≥ 0}) has initial state q₀, final state q₁, and transitions q₀→q₁: λ, z; z | q₀→q₀: a, z; 11z and a, 1; 111 | q₀→q₂: b, 1; λ | q₂→q₂: b, 1; λ | q₂→q₁: λ, z; :). Making q₀ a final state as well would leave the accepted language unchanged.",
+   "answer": false,
+   "explain": "Strings of only a's (like a or aa) end in q₀ with all input read. If q₀ were final, they would be accepted, but they are not in the language."
+  },
+  {
+   "type": "multi",
+   "category": "Palindrome example: wwᴿ",
+   "q": "Which strings belong to L = {wwᴿ : w ∈ {a, b}⁺}, where wᴿ is the reverse of w?",
+   "choices": [
+    "abba",
+    "λ",
+    "aba",
+    "baab",
+    "bb",
+    "ab"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explain": "L is the set of nonempty even-length palindromes. λ is excluded because ⁺ requires w ≠ λ. aba has odd length, and ab is not a palindrome."
+  },
+  {
+   "type": "mc",
+   "category": "Palindrome example: wwᴿ",
+   "q": "An NPDA for {wwᴿ} pushes the first half and pops matching symbols in the second half. Why does it need nondeterminism?",
+   "choices": [
+    "It cannot push input symbols onto the stack",
+    "It must accept λ as well as nonempty strings",
+    "It cannot know where the middle of the input is",
+    "Only nondeterministic machines may pop the stack"
+   ],
+   "answer": 2,
+   "explain": "The machine doesn't know the input length. After each symbol it guesses that the middle might be there and sends off a process to check. Wrong guesses die."
+  },
+  {
+   "type": "tf",
+   "category": "Palindrome example: wwᴿ",
+   "q": "Machine P (for {wwᴿ : w ∈ {a, b}⁺}) has initial state q₀, final state q₂, and transitions q₀→q₀ (copy): a, z; az | b, z; bz | a, a; aa | a, b; ab | b, a; ba | b, b; bb. q₀→q₁ (guess middle): λ, a; a | λ, b; b. q₁→q₁ (match): a, a; λ | b, b; λ. q₁→q₂: λ, z; z. On any input, one process stays in q₀ the whole time and copies the entire input onto the stack.",
+   "answer": true,
+   "explain": "At every step, one branch keeps copying in q₀. It ends in q₀, which is not final, so that branch never accepts."
+  },
+  {
+   "type": "mc",
+   "category": "Palindrome example: wwᴿ",
+   "q": "Machine P (for {wwᴿ : w ∈ {a, b}⁺}) has initial state q₀, final state q₂, and transitions q₀→q₀ (copy): a, z; az | b, z; bz | a, a; aa | a, b; ab | b, a; ba | b, b; bb. q₀→q₁ (guess middle): λ, a; a | λ, b; b. q₁→q₁ (match): a, a; λ | b, b; λ. q₁→q₂: λ, z; z. Why does P reject λ?",
+   "choices": [
+    "The copy moves pop z, leaving the stack empty",
+    "The middle guesses need a or b on top, but only z is there",
+    "λ-moves are never allowed out of the initial state",
+    "The final state q₂ has a move that requires input"
+   ],
+   "answer": 1,
+   "explain": "From (q₀, λ, z), the copy moves need input and the guess moves need a or b on top. The process stays in non-final q₀, so λ is rejected, which is correct since w ≠ λ."
+  },
+  {
+   "type": "mc",
+   "category": "Palindrome example: wwᴿ",
+   "q": "In the matching state of a palindrome NPDA, the machine reads a and a is on top of the stack. What does it do?",
+   "choices": [
+    "It pushes another a",
+    "It leaves the stack unchanged",
+    "It goes back to q₀",
+    "It pops the a"
+   ],
+   "answer": 3,
+   "explain": "The matching move is a, a; λ: the input symbol matches the top symbol, so the top is popped. The same goes for b, b; λ."
+  },
+  {
+   "type": "mc",
+   "category": "Palindrome example: wwᴿ",
+   "q": "Machine P (for {wwᴿ : w ∈ {a, b}⁺}) has initial state q₀, final state q₂, and transitions q₀→q₀ (copy): a, z; az | b, z; bz | a, a; aa | a, b; ab | b, a; ba | b, b; bb. q₀→q₁ (guess middle): λ, a; a | λ, b; b. q₁→q₁ (match): a, a; λ | b, b; λ. q₁→q₂: λ, z; z. In the accepting computation of abba, one ID is (q₁, ba, baz). What is the next ID?",
+   "choices": [
+    "(q₁, a, baz)",
+    "(q₁, ba, az)",
+    "(q₁, a, az)",
+    "(q₂, a, az)"
+   ],
+   "answer": 2,
+   "explain": "b, b; λ consumes the b and pops the b on top, leaving az. Then a, a; λ gives (q₁, λ, z), and λ, z; z gives (q₂, λ, z), which accepts."
+  },
+  {
+   "type": "mc",
+   "category": "Palindrome example: wwᴿ",
+   "q": "A palindrome NPDA that guesses the middle with λ-moves accepts only even-length palindromes. To make it accept odd-length palindromes too, what kind of transition from the copying state to the matching state should be added?",
+   "choices": [
+    "One that pushes the middle symbol twice",
+    "One that pops z before matching begins",
+    "One that copies the middle symbol onto the stack",
+    "One that reads the middle symbol and leaves the stack alone"
+   ],
+   "answer": 3,
+   "explain": "In an odd palindrome the middle symbol has no partner. The machine should consume it and ignore it, without acting on the stack, then start matching."
+  },
+  {
+   "type": "tf",
+   "category": "Palindrome example: wwᴿ",
+   "q": "Machine P (for {wwᴿ : w ∈ {a, b}⁺}) has initial state q₀, final state q₂, and transitions q₀→q₀ (copy): a, z; az | b, z; bz | a, a; aa | a, b; ab | b, a; ba | b, b; bb. q₀→q₁ (guess middle): λ, a; a | λ, b; b. q₁→q₁ (match): a, a; λ | b, b; λ. q₁→q₂: λ, z; z. Machine P accepts aba.",
+   "answer": false,
+   "explain": "Every middle guess fails. After a, b is compared with a. After ab, a is compared with b. After aba, no input is left with a on top. The copying branch ends in non-final q₀. aba has odd length, so it is not in L."
+  },
+  {
+   "type": "tf",
+   "category": "Regular languages and NPDAs",
+   "q": "Every regular language is context-free, so every regular language is accepted by some NPDA.",
+   "answer": true,
+   "explain": "The regular languages sit inside the context-free languages. An NPDA can simulate a finite automaton by ignoring its stack."
+  },
+  {
+   "type": "mc",
+   "category": "Regular languages and NPDAs",
+   "q": "You are converting an NFA to an NPDA that ignores its stack. What label should replace an NFA transition labeled a?",
+   "choices": [
+    "a, z; λ",
+    "a, z; z",
+    "λ, z; a",
+    "a, λ; z"
+   ],
+   "answer": 1,
+   "explain": "a, z; z reads a, sees z on top, and puts z back, so the stack is never really used."
+  },
+  {
+   "type": "mc",
+   "category": "Regular languages and NPDAs",
+   "q": "When you simulate an NFA with an NPDA whose labels are all of the form a, z; z, why shouldn't you pop z partway through?",
+   "choices": [
+    "An empty stack means no further move is possible",
+    "Popping z makes every state a final state",
+    "z belongs to the input alphabet Σ",
+    "Popping z is only allowed in a final state"
+   ],
+   "answer": 0,
+   "explain": "Every move needs a top-of-stack symbol. Popping z empties the stack and blocks all later moves. It is harmless only on a last move after which nothing else needs to happen."
+  },
+  {
+   "type": "mc",
+   "category": "Regular languages and NPDAs",
+   "q": "Every transition of a given NPDA has the form x, z; z. How can you get a finite automaton (here, a DFA) for the same language?",
+   "choices": [
+    "Add one new state for each stack symbol",
+    "Convert it to a context-free grammar first",
+    "Delete the stack part of every label",
+    "You can't; a PDA always needs its stack"
+   ],
+   "answer": 2,
+   "explain": "The stack is never used, since z is always replaced with z. Keep only the input symbol on each arrow and you have a finite automaton. If no transitions are missing and there is no nondeterminism, it is a DFA."
+  }
+ ]
+}
